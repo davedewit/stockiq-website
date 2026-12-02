@@ -350,7 +350,13 @@
                 AmazonCloudFront: 'CloudFront (serving the site)', AWSDataTransfer: 'data transfer out', AmazonSES: 'SES (email)', AmazonSNS: 'SNS', AmazonCognito: 'Cognito (sign-in)',
                 awskms: 'KMS (keys)', AWSEvents: 'EventBridge (schedules)', AWSGlue: 'Glue', AWSMarketplace: 'Marketplace' };
             const stockiqAll = (u.costStockiq || 0) + (u.costExplorer || 0);
-            if (u.cost !== undefined) chips.push(`<span class="ad-pill ${tone(u.cost)}">Your whole AWS bill this month so far: ${money(u.cost)} <span style="font-weight:400;">(your AWS budget warns at $1 and $1.50)</span></span>`);
+            // 2 Dec 2026 (Admin #54): on the 1st AWS's budget still holds the month before, while StockIQ's own figure has started again;
+            // a bill dated in an earlier month is named as that month and not split against this month's figures
+            const billMonth = String(u.costAt || '').slice(0, 7), oldBill = billMonth && String(u.at || '').slice(0, 7) > billMonth;
+            const billName = oldBill ? new Date(billMonth + '-15T00:00:00Z').toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }) : '';
+            if (u.cost !== undefined) chips.push(oldBill
+                ? `<span class="ad-pill ${tone(u.cost)}">Your whole AWS bill for ${billName}: ${money(u.cost)} <span style="font-weight:400;">(AWS has not updated this month's yet)</span></span>`
+                : `<span class="ad-pill ${tone(u.cost)}">Your whole AWS bill this month so far: ${money(u.cost)} <span style="font-weight:400;">(your AWS budget warns at $1 and $1.50)</span></span>`);
             chips.push(`<span class="ad-pill info">StockIQ's part of it: ${money(stockiqAll)}</span>`);
             chips.push(`<span class="ad-pill ${tone(u.costStockiq)}">StockIQ's running cost: ${money(u.costStockiq)}${u.costStockiqForecast ? `, on course for about ${money(u.costStockiqForecast)} for the month` : ''} <span style="font-weight:400;">(the cost rule: under $1 a month)</span></span>`);
             const extra = (u.costExplorer || 0) - (u.costExplorerKnown || 0);
@@ -359,7 +365,7 @@
             const paid = svc.filter(([, v]) => v >= 0.01).map(([k, v]) => `${svcName[k] || k} ${money(v)}`);
             const free = svc.filter(([, v]) => v < 0.01).map(([k]) => (svcName[k] || k).replace(/ \(.*\)$/, ''));
             const lines = [];
-            if (u.cost !== undefined) lines.push(`<b>Whole bill ${money(u.cost)}</b> = StockIQ ${money(stockiqAll)} + your other projects ${money(u.costOther || 0)}${u.costOther >= 0.01 ? ' (their storage, on another AWS account)' : ''}.`);
+            if (u.cost !== undefined && !oldBill) lines.push(`<b>Whole bill ${money(u.cost)}</b> = StockIQ ${money(stockiqAll)} + your other projects ${money(u.costOther || 0)}${u.costOther >= 0.01 ? ' (their storage, on another AWS account)' : ''}.`);
             if (u.costExplorer >= 0.01) lines.push(`<b>StockIQ ${money(stockiqAll)}</b> = ${money(u.costExplorer)} for Cost Explorer${u.costExplorerKnown ? ' (a one-off: about 265 questions at $0.01 each on 17 Oct, nearly all from a session\'s test runs; stopped that evening, nothing asks it now)' : ''} + ${money(u.costStockiq)} to run the site.`);
             lines.push(`<b>Running the site ${money(u.costStockiq)}</b>: ${paid.length ? paid.join(', ') : 'nothing yet'}${free.length ? `; still inside the free allowances: ${free.join(', ')}` : ''}.`);
             billNote = `<div class="ad-sub" style="margin-top: 6px; line-height: 1.5;">${lines.join('<br>')}</div>`;

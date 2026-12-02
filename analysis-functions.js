@@ -926,6 +926,24 @@ async function runAnalysis(option, subOption, event) {
                 return;
             }
             symbolCount = symbols.split(',').map(s => s.trim()).filter(s => s.length > 0).length;
+            // A company name or a code that is not one (Admin #46, 2 Dec 2026): "Apple" was sent as APPLE, the free analysis was
+            // counted, and the page showed "API Error: 404". The site's own lookup turns a name into its code; a term it cannot
+            // place stops here, before anything is counted.
+            const checked = await resolveTypedSymbols(symbols);
+            if (checked.unknown.length) {
+                document.getElementById('loading').style.display = 'none';
+                jobRunning = false;
+                window.analysisInProgress = false;
+                window.analysisActivelyRunning = false;
+                if (window.activeAnalysisButton) window.activeAnalysisButton.classList.remove("active");
+                const res = document.getElementById('results');
+                if (res) res.innerHTML = `<div style="padding: 16px; border: 1px solid var(--border-color); border-radius: 8px;">No stock or fund was found for <strong>${checked.unknown.map(reportText).join(', ')}</strong>. Type its code (for example AAPL, BHP.AX or 7203.T) or start typing the company's name and pick it from the list. Nothing was counted from your analyses.</div>`;
+                return;
+            }
+            if (checked.renamed.length) {
+                document.getElementById('symbols-input').value = checked.symbols.join(', ');
+                console.log('Read as: ' + checked.renamed.join(', '));
+            }
         }
         
         // Check if user has enough remaining analyses for all symbols
@@ -3118,6 +3136,28 @@ function showComingSoonPopup() {
     });
 }
 
+
+// What was typed in the report's box, as codes (Admin #46): a code with an exchange suffix is taken as it is; anything else is put to the
+// site's lookup, which answers a company name with its code (APPLE gives AAPL). A term the lookup cannot place is returned as unknown.
+// If the lookup itself cannot be reached, everything is taken as typed (as before).
+async function resolveTypedSymbols(text) {
+    const terms = String(text || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+    const out = { symbols: [], renamed: [], unknown: [] };
+    for (const term of terms) {
+        if (/[.=^-]/.test(term) || term.length > 25) { out.symbols.push(term); continue; }
+        try {
+            const r = await fetch('https://3oaokynmssanpzz7bwomt7ft6i0qrwhk.lambda-url.us-east-1.on.aws/', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ symbol: term }) });
+            const list = ((await r.json()) || {}).suggestions || [];
+            if (!list.length) { out.unknown.push(term); continue; }
+            if (list.some(x => x.symbol === term)) { out.symbols.push(term); continue; }
+            out.symbols.push(list[0].symbol); out.renamed.push(`${term} as ${list[0].symbol}`);
+        } catch (e) {
+            out.symbols.push(term);
+        }
+    }
+    return out;
+}
 
 // Symbol suggestions with exchange suffixes
 document.addEventListener('DOMContentLoaded', function() {
