@@ -538,7 +538,7 @@
         function signUpWithFacebook() {
             FB.login(function(response) {
                 if (response.authResponse) {
-                    FB.api('/me', {fields: 'name,email'}, function(userInfo) {
+                    FB.api('/me', {fields: 'name'}, function(userInfo) {
                         console.log('Facebook user:', userInfo);
                         handleFacebookSignup(response.authResponse.accessToken, userInfo);
                     });
