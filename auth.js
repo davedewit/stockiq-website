@@ -1114,7 +1114,7 @@ class AuthManager {
                     const timeLeft = data.daysRemaining > 0 
                         ? `${data.daysRemaining}d ${hoursInDay}h`
                         : `${data.hoursRemaining}h`;
-                    if (dailyLimit >= 999999 && this.currentUser.email !== 'dave@dewit.com.au') {
+                    if (dailyLimit >= 999999) {
                         return {
                             unlocked: true,
                             remaining: '∞',
@@ -1133,7 +1133,7 @@ class AuthManager {
                     const timeLeft = data.daysRemaining > 0 
                         ? `${data.daysRemaining}d ${hoursInDay}h`
                         : `${data.hoursRemaining}h`;
-                    if (dailyLimit >= 999999 && this.currentUser.email !== 'dave@dewit.com.au') {
+                    if (dailyLimit >= 999999) {
                         return {
                             unlocked: true,
                             remaining: '∞',
@@ -1147,6 +1147,9 @@ class AuthManager {
                         };
                     }
                 }
+            } else if (data.success !== true) {
+                // the function failed or answered with an error: that is not an expired trial (a paying member must never be told so)
+                return { unlocked: false, remaining: 0, message: 'Status unavailable' };
             } else {
                 return {
                     unlocked: false,

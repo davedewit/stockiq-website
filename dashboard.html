@@ -3899,7 +3899,7 @@ ${analysis.report}
                             const timeLeft = data.daysRemaining > 0 
                                 ? `${data.daysRemaining}d ${hoursInDay}h`
                                 : `${data.hoursRemaining}h`;
-                            if (dailyLimit >= 999999 && userId !== 'dave@dewit.com.au') {
+                            if (dailyLimit >= 999999) {
                                 trialDisplay.innerHTML = `Unlimited • Subscription: ${timeLeft}`;
                             } else {
                                 trialDisplay.innerHTML = `${remaining}/${dailyLimit} today (resets 00:00 UTC) • Subscription: ${timeLeft}`;
@@ -3910,7 +3910,7 @@ ${analysis.report}
                             const timeLeft = data.daysRemaining > 0 
                                 ? `${data.daysRemaining}d ${hoursInDay}h`
                                 : `${data.hoursRemaining}h`;
-                            if (dailyLimit >= 999999 && userId !== 'dave@dewit.com.au') {
+                            if (dailyLimit >= 999999) {
                                 trialDisplay.innerHTML = `Unlimited • Trial: ${timeLeft}`;
                             } else {
                                 trialDisplay.innerHTML = `${remaining}/${dailyLimit} today (resets 00:00 UTC) • Trial: ${timeLeft}`;
