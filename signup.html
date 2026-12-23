@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="styles.css">
     <script src="theme.js"></script>
     <script src="auth.js?v=20241201"></script>
-    <!-- FACEBOOK_OFF: <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script> -->
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
         .signup-container {
@@ -386,12 +386,11 @@
     <div class="signup-container">
         <div class="signup-header">
             <h1>Trade $100,000 of practice money</h1>
-            <p class="signup-lead">Free for 3 days. No credit card.</p>
+            <p class="signup-lead">Your practice portfolio is always free. No credit card.</p>
             <ul class="signup-gets">
                 <li>Buy and sell <b>any stock, ETF or coin</b></li>
-                <li>Set up <b>your own AI trader</b> <span class="signup-beta" title="Beta: new, and still being tested and changed">Beta</span> to trade beside you</li>
                 <li>See if you <b>beat the S&amp;P 500</b></li>
-                <li><b>15 analyses</b> of stocks or whole markets</li>
+                <li>Try <b>your own AI trader</b> <span class="signup-beta" title="Beta: new, and still being tested and changed">Beta</span> and <b>15 analyses</b> in a free 3-day trial</li>
             </ul>
         </div>
 
@@ -406,8 +405,7 @@
                 Continue with Google
             </button>
             
-            <!-- FACEBOOK_OFF: Meta restricted the app (Dec 2026, review in progress); remove display:none here and restore the SDK tag in the head when it is lifted -->
-            <button class="social-btn facebook-btn" style="display:none" onclick="signUpWithFacebook()">
+            <button class="social-btn facebook-btn" onclick="signUpWithFacebook()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="#1877f2">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                 </svg>
@@ -531,7 +529,7 @@
                 cookie: true,
                 xfbml: true,
                 status: true,
-                version: 'v18.0'
+                version: 'v26.0'
             });
         };
 
@@ -540,13 +538,12 @@
             FB.login(function(response) {
                 if (response.authResponse) {
                     FB.api('/me', {fields: 'name'}, function(userInfo) {
-                        console.log('Facebook user:', userInfo);
                         handleFacebookSignup(response.authResponse.accessToken, userInfo);
                     });
                 } else {
                     console.log('User cancelled login or did not fully authorize.');
                 }
-            });
+            }, {scope: 'public_profile'});
         }
 
         async function handleFacebookSignup(accessToken, userInfo) {
